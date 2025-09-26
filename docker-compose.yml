@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: backend-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: userdb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - backend-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: backend-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/userdb?authSource=admin
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - PORT=8080
+    depends_on:
+      - mongodb
+    networks:
+      - backend-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  backend-network:
+    driver: bridge
